@@ -1,0 +1,212 @@
+messages:
+  prefix: "&6&lAvertoxCases &8| &r"
+  no-permission: "&cYou do not have permission to do that."
+  players-only: "&cThis command is only available to players."
+  unknown-box: "&cUnknown box type: &f%box%&c."
+  invalid-amount: "&cAmount must be a positive number."
+  no-economy: "&cNo economy provider was found. Install Vault and an economy plugin."
+  not-enough-money: "&cYou need &6$%cost% &cto do this."
+  not-enough-boxes: "&cYou do not have a %box% to open."
+  purchased-box: "&aPurchased &f%amount%x %box% &afor &6$%cost%&a."
+  received-box: "&aYou received &f%amount%x %box%&a."
+  opening-already: "&cYou are already opening a box."
+  open-start: "&e%player% is opening a %box%&e!"
+  open-complete: "&e%player% received %item% &7(&f%rarity%&7) &efrom %box%&e!"
+  purchase-failed: "&cTransaction failed. Try again."
+  shop-title: "&8Loot Box Shop"
+  reloaded: "&aConfig and box definitions reloaded."
+  usage:
+    - "&7/cases shop"
+    - "&7/cases boxes"
+    - "&7/cases buy <box> [amount]"
+    - "&7/cases open <box>"
+    - "&7/cases give <player> <box> [amount] &8(admin)"
+    - "&7/cases reload &8(admin)"
+
+animation:
+  title: "&8Opening %box%"
+  steps: 56
+  base-delay-ticks: 1
+  slow-start-step: 34
+  slow-increment: 0.24
+  reveal-delay-ticks: 30
+
+sounds:
+  start:
+    sound: BLOCK_CHEST_OPEN
+    volume: 1.0
+    pitch: 1.0
+  spin:
+    sound: UI_BUTTON_CLICK
+    volume: 0.8
+    pitch: 1.2
+  reveal:
+    sound: ENTITY_PLAYER_LEVELUP
+    volume: 1.0
+    pitch: 1.0
+  music:
+    sound: MUSIC_DISC_PIGSTEP
+    volume: 0.35
+    pitch: 1.0
+    repeat-every-ticks: 100
+
+effects:
+  firework:
+    enabled: true
+    power: 1
+    colors:
+      - "#f7b500"
+      - "#ff4d4d"
+      - "#3da9fc"
+
+boxes:
+  basic:
+    display-name: "&fBasic Box"
+    material: CHEST
+    cost: 1000
+    rarity-chances:
+      COMMON: 70
+      RARE: 22
+      EPIC: 7
+      LEGENDARY: 1
+    rewards:
+      - id: iron_bundle
+        rarity: COMMON
+        chance: 55
+        material: IRON_INGOT
+        amount: 24
+        name: "&fIron Bundle"
+        lore:
+          - "&7Useful starter material."
+      - id: coal_bundle
+        rarity: COMMON
+        chance: 45
+        material: COAL
+        amount: 48
+        name: "&fCoal Bundle"
+      - id: diamond_pack
+        rarity: RARE
+        chance: 75
+        material: DIAMOND
+        amount: 5
+        name: "&9Diamond Pack"
+      - id: xp_scroll
+        rarity: RARE
+        chance: 25
+        material: EXPERIENCE_BOTTLE
+        amount: 16
+        name: "&9XP Scroll"
+      - id: netherite_scrap
+        rarity: EPIC
+        chance: 100
+        material: NETHERITE_SCRAP
+        amount: 1
+        name: "&5Netherite Scrap"
+      - id: legendary_bonus
+        rarity: LEGENDARY
+        chance: 100
+        material: NETHER_STAR
+        amount: 1
+        name: "&6Legendary Bonus"
+        commands:
+          - "eco give %player% 25000"
+
+  rare:
+    display-name: "&9Rare Box"
+    material: ENDER_CHEST
+    cost: 3500
+    rarity-chances:
+      COMMON: 50
+      RARE: 32
+      EPIC: 14
+      LEGENDARY: 4
+    rewards:
+      - id: diamond_stack
+        rarity: COMMON
+        chance: 100
+        material: DIAMOND
+        amount: 12
+        name: "&fDiamond Stack"
+      - id: emerald_stack
+        rarity: RARE
+        chance: 50
+        material: EMERALD
+        amount: 16
+        name: "&9Emerald Stack"
+      - id: enchanted_golden_apples
+        rarity: RARE
+        chance: 50
+        material: GOLDEN_APPLE
+        amount: 5
+        name: "&9Golden Apples"
+      - id: ancient_debris
+        rarity: EPIC
+        chance: 75
+        material: ANCIENT_DEBRIS
+        amount: 2
+        name: "&5Ancient Debris"
+      - id: epic_money
+        rarity: EPIC
+        chance: 25
+        material: EMERALD_BLOCK
+        amount: 2
+        name: "&5Money Booster"
+        commands:
+          - "eco give %player% 60000"
+      - id: legendary_gear
+        rarity: LEGENDARY
+        chance: 100
+        material: NETHERITE_INGOT
+        amount: 1
+        name: "&6Legendary Gear Core"
+
+  legendary:
+    display-name: "&6Legendary Box"
+    material: BARREL
+    cost: 10000
+    rarity-chances:
+      COMMON: 30
+      RARE: 35
+      EPIC: 24
+      LEGENDARY: 11
+    rewards:
+      - id: diamond_big
+        rarity: COMMON
+        chance: 100
+        material: DIAMOND
+        amount: 24
+        name: "&fDiamond Cache"
+      - id: netherite_ingot
+        rarity: RARE
+        chance: 60
+        material: NETHERITE_INGOT
+        amount: 2
+        name: "&9Netherite Ingot x2"
+      - id: totem_drop
+        rarity: RARE
+        chance: 40
+        material: TOTEM_OF_UNDYING
+        amount: 1
+        name: "&9Totem Drop"
+      - id: beacon_core
+        rarity: EPIC
+        chance: 50
+        material: BEACON
+        amount: 1
+        name: "&5Beacon Core"
+      - id: fortune_money
+        rarity: EPIC
+        chance: 50
+        material: GOLD_BLOCK
+        amount: 4
+        name: "&5Fortune Reward"
+        commands:
+          - "eco give %player% 150000"
+      - id: mythic_star
+        rarity: LEGENDARY
+        chance: 100
+        material: NETHER_STAR
+        amount: 2
+        name: "&6Mythic Star"
+        commands:
+          - "eco give %player% 300000"

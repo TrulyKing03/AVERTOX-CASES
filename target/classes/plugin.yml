@@ -1,0 +1,18 @@
+name: AvertoxCases
+version: 1.0.0
+main: com.avertox.cases.AvertoxCasesPlugin
+api-version: '1.20'
+softdepend:
+  - Vault
+commands:
+  cases:
+    description: Loot box commands
+    usage: /cases <shop|buy|open|boxes|give|reload>
+    aliases: [case, lootbox]
+permissions:
+  cases.use:
+    description: Access to standard case commands
+    default: true
+  cases.admin:
+    description: Access to admin case commands
+    default: op

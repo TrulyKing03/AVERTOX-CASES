@@ -1,0 +1,16 @@
+com\avertox\cases\model\Reward.class
+com\avertox\cases\listener\CaseUiListener.class
+com\avertox\cases\util\Text.class
+com\avertox\cases\AvertoxCasesPlugin.class
+com\avertox\cases\command\CasesCommand.class
+com\avertox\cases\ui\ShopMenu.class
+com\avertox\cases\service\EconomyService.class
+com\avertox\cases\service\CaseDataStore.class
+com\avertox\cases\ui\ShopMenu$Holder.class
+com\avertox\cases\config\PluginConfig.class
+com\avertox\cases\service\LootBoxService.class
+com\avertox\cases\animation\CaseOpeningManager.class
+com\avertox\cases\model\LootBoxType.class
+com\avertox\cases\animation\CaseOpeningSession.class
+com\avertox\cases\config\SoundSpec.class
+com\avertox\cases\model\Rarity.class
