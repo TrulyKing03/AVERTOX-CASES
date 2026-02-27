@@ -1,7 +1,7 @@
-# AVERTROX-QUEST-SYSTEM
+# AVERTROX-CASES
 
 <p align="center">
-  <b>Advanced Quest and Global Event Framework for Spigot/Paper 1.20.4</b><br>
+  <b>Advanced Loot Box and Case Opening Framework for Spigot/Paper 1.20.4</b><br>
   Developed by <b>TrulyKing03</b>
 </p>
 
@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/version-1.0.0-brightgreen.svg?style=for-the-badge" alt="Version"/>
   <img src="https://img.shields.io/badge/API-Spigot%201.20.4-blue?style=for-the-badge" alt="Spigot API"/>
   <img src="https://img.shields.io/badge/Language-Java%2017-orange?style=for-the-badge" alt="Java 17"/>
-  <img src="https://img.shields.io/badge/Storage-MySQL%20or%20YAML-informational?style=for-the-badge" alt="Storage"/>
+  <img src="https://img.shields.io/badge/Storage-YAML-informational?style=for-the-badge" alt="Storage"/>
   <img src="https://img.shields.io/badge/Status-Active-success?style=for-the-badge" alt="Status"/>
   <img src="https://img.shields.io/badge/License-Private-red?style=for-the-badge" alt="License"/>
 </p>
@@ -18,18 +18,18 @@
 
 ## Overview
 
-**AvertoxQuestSystem** is a complete quest + timed event infrastructure designed for RPG and progression servers.
+**AvertoxCases** is a complete loot box + opening animation infrastructure designed for RPG and progression servers.
 
 It includes:
-- Daily / Weekly / Monthly quest assignment and reset lifecycle
-- Per-player progress tracking with expiration and reward claiming
-- Live actionbar quest progress feedback with visual bar updates
-- Global event scheduler with configurable effects and broadcast delivery
-- Mining event boost that accelerates both mining animation and actual block break speed
-- Visit-coordinate quest validation/regeneration (world border + Y-level safety)
-- Async persistence layer with pluggable storage (`yaml` or `mysql`)
-- External API for add-ons, story scripting, and custom quest logic
-- Polished GUI menus for active quests, quest detail, claim flow, and history
+- Three configurable case tiers (Basic, Rare, Legendary)
+- Buy flow with Vault economy integration and per-box cost control
+- Per-player case inventory persistence in YAML
+- Weighted rarity pipeline (`COMMON`, `RARE`, `EPIC`, `LEGENDARY`)
+- Per-item drop weights inside each rarity pool
+- CS:GO-style reel animation with gradual slowdown and final reveal
+- Configurable start/spin/reveal sounds and opening background music
+- Firework celebration at reveal location
+- Global chat broadcasts for opening start and winning reward
 
 ---
 
@@ -37,17 +37,17 @@ It includes:
 
 | System | Included |
 |---|---|
-| Core Managers | `QuestManager`, `EventManager`, `EventScheduler` |
-| Quest Types | Collect, Kill, Mine, Craft, Visit Coordinates |
-| Assignment Cadence | Daily (24h), Weekly (configured weekday), Monthly (30 days) |
-| Persistence | Player progress, reset timers, event trigger logs, definition snapshots |
-| Storage Backends | YAML and MySQL (switchable in config) |
-| Integrations | Economy (Vault runtime hook), permission-based gating, external progress API |
-| GUI | Quest suite + Event Admin Control GUI (console + detail panels) |
-| Feedback UX | Actionbar progress bar + quest completion celebration effects |
-| Safety Guards | Auto-fix invalid visit locations and mining boost conflict hardening |
-| Admin Commands | `/quest add/reset/reload`, `/event start/stop/now/status` |
-| API Hooks | Register quests/events/tasks, trigger story events, subscribe via Bukkit events |
+| Core Managers | `LootBoxService`, `CaseDataStore`, `CaseOpeningManager` |
+| Box Types | Basic, Rare, Legendary (config-defined) |
+| Drop Pipeline | Rarity weight roll + per-item weighted roll |
+| Persistence | Player case counts in YAML (`data.yml`) |
+| Storage Backends | YAML |
+| Integrations | Vault economy runtime hook (optional at runtime) |
+| GUI | Case Shop GUI + Reel Opening Inventory |
+| Feedback UX | Broadcasts, spin audio, reveal sound, firework effect |
+| Safety Guards | One active opening per player, close-prevention during spin, quit/kick refund |
+| Admin Commands | `/cases give`, `/cases reload` |
+| Extensibility | Add new box types/rewards/effects directly in config |
 
 ---
 
@@ -56,8 +56,7 @@ It includes:
 - Java 17
 - Maven 3.8+
 - Spigot/Paper 1.20.4-compatible server
-- Optional: Vault + economy provider
-- Optional: MySQL 8+ (if `storage.mode: mysql`)
+- Optional: Vault + economy provider (required for `/cases buy` and shop purchases)
 
 ---
 
@@ -68,17 +67,17 @@ mvn clean package
 ```
 
 Output jar:
-- `target/AvertoxQuestSystem-1.0.0.jar`
+- `target/avertox-cases-1.0.0.jar`
 
 ---
 
 ## Installation
 
 1. Build and place jar in `plugins/`.
-2. Start server once to generate config + definition files.
-3. Edit `plugins/AvertoxQuestSystem/config.yml`.
-4. Adjust quest/event definitions under `plugins/AvertoxQuestSystem/definitions/`.
-5. Restart server.
+2. Start server once to generate config and data files.
+3. Edit `plugins/AvertoxCases/config.yml`.
+4. Adjust box/reward definitions under `boxes:` in config.
+5. Restart server or run `/cases reload`.
 
 ---
 
@@ -86,201 +85,177 @@ Output jar:
 
 Primary files:
 - `src/main/resources/config.yml`
-- `src/main/resources/definitions/quests.yml`
-- `src/main/resources/definitions/events.yml`
+- `plugins/AvertoxCases/config.yml`
+- `plugins/AvertoxCases/data.yml`
 
 Key options:
-- Storage mode (`yaml` or `mysql`)
-- Quest reset cadence and per-type assignment size
-- Reward multipliers (XP and money)
-- Event interval and scheduler tick interval
-- Event placeholder string formats (active/upcoming)
+- Message format and broadcast text (`messages.*`)
+- Animation pacing (`animation.*`)
+- Sound profile (start/spin/reveal/music under `sounds.*`)
+- Firework behavior (`effects.firework.*`)
+- Box catalog (`boxes.*`) with:
+  - Display/icon/cost
+  - Rarity chances
+  - Reward list, item amount, lore, command rewards
 
 Definition formats supported:
 - YAML (`.yml`, `.yaml`)
-- JSON (`.json`)
 
-Validation is applied at load; invalid definitions are logged and skipped safely.
+Validation is applied at load; invalid or empty box data is skipped safely.
 
 ---
 
 ## Commands
 
 ### Player
-- `/quest`
-- `/quest accept <quest_id>`
-- `/quest complete <quest_id>`
-- `/quest check <quest_id>`
+- `/cases shop`
+- `/cases boxes`
+- `/cases buy <box> [amount]`
+- `/cases open <box>`
 
-### Admin (`avertoxquest.admin`)
-- `/quest add <player> <quest_id>`
-- `/quest reset <player>`
-- `/quest reload`
-- `/event` (opens Event Admin GUI)
-- `/event gui` (opens Event Admin GUI)
-- `/event start <id>`
-- `/event stop`
-- `/event now`
-- `/event status`
+### Admin (`cases.admin`)
+- `/cases give <player> <box> [amount]`
+- `/cases reload`
 
 ---
 
-## Event Effects
+## Opening Effects
 
-Supported global effects:
-- Walk speed multiplier
-- Mining speed modifier
-- Money boost multiplier
-- XP boost multiplier
-- Drop rate multiplier
-- Custom potion effects
+Supported opening effects:
+- Chest opening start sound
+- Spin click sound while items scroll
+- Reveal sound on winner stop
+- Repeating background music during animation
+- Firework burst at player location
 
-Event lifecycle:
-1. Triggered manually (`/event ...`) or by scheduler
-2. Effects applied globally
-3. Chat/title/bossbar broadcast shown
-4. Auto-clear on duration end
-5. End broadcast + state cleanup
+Opening lifecycle:
+1. Player starts opening via command
+2. Public chat broadcast announces opening start
+3. Reel inventory scrolls weighted preview items
+4. Spin slows down near end and lands on winning slot
+5. Reward is granted (item + optional console commands)
+6. Public chat broadcast shows winner item and rarity
+7. Firework launches and inventory closes after reveal delay
 
 ---
 
 ## Data Design
 
-### MySQL tables
-- `player_quests`
-- `player_quest_meta`
-- `player_quest_history`
-- `events`
-- `event_runtime`
-- `quest_definitions`
-- `event_definitions`
-
 ### YAML storage files
-- `data/player_quests.yml`
-- `data/events.yml`
-- `data/quest_definitions.yml`
-- `data/event_definitions.yml`
+- `data.yml`
 
-All save/load operations run async through the plugin executor.
+Stored data:
+- `players.<uuid>.boxes.<box_id>: <count>`
+
+Persistence behavior:
+- Updates save immediately after buy/give/open state change
+- Data reloads on plugin startup
 
 ---
 
 ## API and Extensibility
 
-Implemented API endpoints:
-- `registerQuest(Quest)`
-- `unregisterQuest(String)`
-- `registerEvent(GlobalEvent)`
-- `triggerEvent(String)`
-- `registerQuestTaskType(String, QuestTaskFactory)`
-- `registerEligibilityProvider(String, QuestEligibilityProvider)`
-- `registerQuestEvent(String, Consumer<QuestStoryContext>)`
-- `recordExternalProgress(Player, String, int)`
-- `getCurrentOrUpcomingEventDisplay()`
+Config-driven extension path:
+- Add unlimited new box types under `boxes:`
+- Add custom rewards with independent weights and rarity
+- Attach console reward commands using `%player%`, `%item%`, `%rarity%`, `%box%`, `%amount%`
+- Tune animation speed curve and reveal delay
+- Replace sound profile with any valid Spigot sound enum
+- Adjust broadcast templates for server branding
 
-Story scripting support:
-- `registerQuestEvent(eventKey, handler)` style hook via `QuestStoryEventBus`
-
-Bukkit hook events:
-- `QuestProgressUpdateEvent`
-- `QuestCompletedEvent`
-- `GlobalEventStartEvent`
-- `GlobalEventEndEvent`
-
-Detailed API usage is available in [`docs/API.md`](docs/API.md).
+Code-level extension points:
+- `LootBoxService` for custom roll logic
+- `CaseOpeningSession` for animation behavior
+- `ShopMenu` for purchase UX adjustments
 
 ---
 
 ## GUI Suite
 
 Menus included:
-- Quest Main Menu (active contracts with progress percent by type)
-- Quest Details Menu (objective, remaining amount, rewards)
-- Quest Completion Menu (explicit claim action)
-- Quest History Menu (completion/claim timeline)
-- Event Admin Control Center (`/event` or `/event gui`)
-- Event Admin Detail Panel (per-event runtime and direct controls)
+- Loot Box Shop Menu (`/cases shop`)
+- Case Opening Reel Inventory (auto-opens during `/cases open`)
 
-Menu refresh is wired to quest progress updates for live UX.
-Quest progress is also surfaced in the actionbar as a live progress bar while objectives advance.
+Menu behavior:
+- Shop items display box cost and owned count
+- Click purchase directly from GUI
+- Opening GUI is interaction-locked during animation
+- Closing during opening is blocked until reveal completes
 
-Completion celebration:
+Reveal celebration:
 - Firework burst at player location
-- Level-up sound cue (`ENTITY_PLAYER_LEVELUP`)
+- Level-up reveal cue (`ENTITY_PLAYER_LEVELUP` by default)
 
 ---
 
-## Event Admin GUI Controls
+## Shop GUI Controls
 
-Main console (`/event`):
-- Left click event card: start selected event with broadcast
-- Shift + left click: start selected event silently
-- Right click event card: open event detail panel
-- Global controls: stop active, trigger random, refresh, page navigation
+Main shop (`/cases shop`):
+- Click box icon: buy one case of that type
+- Lore preview: shows price and owned quantity
 
-Detail panel:
-- Start with broadcast
-- Start silently
-- Stop active event
-- View effects, last trigger time, remaining active time, next trigger ETA
-
-Full operator notes: [`docs/ADMIN_EVENT_GUI.md`](docs/ADMIN_EVENT_GUI.md)
+Case management:
+- `/cases boxes` to view owned counts by type
+- `/cases buy <box> [amount]` for bulk purchases
 
 ---
 
 ## Understanding the Plugin (Player FAQ)
 
-### What is a quest?
-A quest is a timed contract (Daily, Weekly, Monthly) with one objective and one reward package.
+### What is a case?
+A case is a purchasable loot box containing weighted random rewards.
 
-### How do I start?
-Run `/quest` and complete active objectives shown in your Quest Main Menu.
+### How do I get cases?
+Use `/cases shop` for GUI purchases or `/cases buy <box> [amount]`.
 
-### How do I claim rewards?
-When progress reaches 100%, open quest details and click **Claim Reward**.
+### How do I open one?
+Run `/cases open <box>` if you own at least one of that case type.
 
-### What rewards do I get?
-Quests can award XP, money, and item bundles from the quest definition.
+### What can I win?
+Configured reward items and optional command rewards, grouped by rarity.
 
-### Do quests reset?
-Yes. Daily, weekly, and monthly quests reset by configured intervals and reassign automatically.
+### Are drops random?
+Yes. Rarity is rolled first (if configured), then a weighted reward from that rarity is selected.
 
-### Can admins force quests?
-Yes. `/quest add <player> <quest_id>` and `/quest reset <player>`.
+### Can admins grant cases?
+Yes. `/cases give <player> <box> [amount]`.
 
 ---
 
 ## How Systems Interact (Big Picture)
 
-1. Definitions load from YAML/JSON at startup/reload.
-2. QuestManager assigns timed quests per player profile.
-3. Gameplay events (break/kill/craft/collect/move) feed progress updates.
-4. Completion unlocks reward claim flow in GUI.
-5. EventScheduler triggers global events on cadence or admin command.
-6. EventManager applies world modifiers and broadcasts start/end messages.
-7. Storage layer saves player progress + runtime state asynchronously.
-8. External systems use API hooks to add tasks, events, and custom progression.
+1. Box definitions load from config at startup/reload.
+2. Players buy cases through command or shop GUI (Vault economy check).
+3. Purchased cases are stored in player YAML data.
+4. `/cases open` starts a locked opening session.
+5. Reel animation runs with weighted preview sequence and slowdown.
+6. Winning reward is granted and optional console commands execute.
+7. Broadcast + sound + firework effects complete the reveal.
+8. Session ends and player regains full inventory interaction.
 
 ---
 
 ## Progression Deep Dive
 
-### 1) Quest Lifecycle
-Assigned -> Progressed -> Completed -> Claimed -> Reset/Reassigned.
+### 1) Case Lifecycle
+Purchased/Granted -> Stored -> Opened -> Rolled -> Revealed -> Reward Granted.
 
-### 2) Assignment Cadence
-- Daily: 24h interval
-- Weekly: configured reset weekday
-- Monthly: 30-day interval
+### 2) Drop Logic
+- Rarity chance map determines target rarity
+- Matching rewards are filtered
+- Reward chance map determines final item
+- Fallback rolls from all rewards if rarity bucket is empty
 
-### 3) Reward Scaling
-XP and money are multiplied by configurable formulas and active global event boosts.
+### 3) Animation Curve
+Reel advances in ticks with base delay, then progressively slows after `slow-start-step`.
 
-### 4) Event Synergy
-Global events can boost XP, money, drop rate, mining speed, and movement, directly affecting quest pace.
+### 4) Reward Delivery
+Item rewards go to inventory (overflow drops naturally).
+Command rewards run from console with placeholders.
 
 ### 5) Safety and Persistence
-Reset timers and event runtime are persisted, so restart recovery continues cadence safely.
+Opening is single-session per player and refunds on quit/kick before completion.
+Case counts persist in YAML to survive restarts.
 
 ---
 
@@ -299,5 +274,5 @@ All rights reserved.
 Email: **TrulyKingDevs@gmail.com**
 
 <p align="center">
-  <sub><b>AvertoxQuestSystem</b> - Designed for scalable progression-driven servers.</sub>
+  <sub><b>AvertoxCases</b> - Designed for engaging case-opening gameplay servers.</sub>
 </p>
