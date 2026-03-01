@@ -42,4 +42,11 @@ public final class SoundSpec {
         }
         player.playSound(player.getLocation(), sound, volume, pitch);
     }
+
+    public void stop(Player player) {
+        if (sound == null) {
+            return;
+        }
+        player.stopSound(sound);
+    }
 }

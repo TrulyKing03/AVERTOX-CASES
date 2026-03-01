@@ -116,6 +116,10 @@ public final class CasesCommand implements CommandExecutor, TabCompleter {
                 "cost", plugin.money(totalCost)
             )
         );
+
+        if (amount == 1) {
+            plugin.getOpeningManager().startOpening(player, box);
+        }
     }
 
     private void handleOpen(Player player, String[] args) {

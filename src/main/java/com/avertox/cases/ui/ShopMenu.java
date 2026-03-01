@@ -88,7 +88,10 @@ public final class ShopMenu {
                 "cost", plugin.money(box.getCost())
             )
         );
-        open(player);
+
+        if (!plugin.getOpeningManager().startOpening(player, box)) {
+            open(player);
+        }
     }
 
     public static final class Holder implements InventoryHolder {

@@ -2,6 +2,7 @@ package com.avertox.cases.animation;
 
 import com.avertox.cases.AvertoxCasesPlugin;
 import com.avertox.cases.config.PluginConfig;
+import com.avertox.cases.config.SoundSpec;
 import com.avertox.cases.model.LootBoxType;
 import com.avertox.cases.model.Reward;
 import com.avertox.cases.util.Text;
@@ -33,6 +34,8 @@ public final class CaseOpeningSession {
     private final Runnable finishCallback;
     private final Inventory inventory;
     private final List<Reward> sequence = new ArrayList<>();
+    private final SoundSpec musicSound;
+    private final int musicRepeatTicks;
 
     private BukkitTask musicTask;
     private boolean completed;
@@ -50,8 +53,11 @@ public final class CaseOpeningSession {
         this.boxType = boxType;
         this.winningReward = winningReward;
         this.finishCallback = finishCallback;
+        PluginConfig config = plugin.getPluginConfig();
+        this.musicSound = config.getMusicSound();
+        this.musicRepeatTicks = config.getMusicRepeatTicks();
 
-        String title = Text.placeholders(plugin.getPluginConfig().getAnimationTitle(), Map.of(
+        String title = Text.placeholders(config.getAnimationTitle(), Map.of(
             "box", Text.stripColors(plugin.color(boxType.getDisplayName()))
         ));
         this.inventory = Bukkit.createInventory(null, 27, plugin.color(title));
@@ -239,13 +245,16 @@ public final class CaseOpeningSession {
     }
 
     private void startMusic() {
-        PluginConfig config = plugin.getPluginConfig();
-        if (!config.getMusicSound().isEnabled()) {
+        if (!musicSound.isEnabled()) {
             return;
         }
         Player player = Bukkit.getPlayer(playerId);
         if (player != null) {
-            config.getMusicSound().play(player);
+            musicSound.stop(player);
+            musicSound.play(player);
+        }
+        if (musicRepeatTicks <= 0) {
+            return;
         }
         musicTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (completed) {
@@ -257,14 +266,19 @@ public final class CaseOpeningSession {
                 stopMusic();
                 return;
             }
-            config.getMusicSound().play(current);
-        }, config.getMusicRepeatTicks(), config.getMusicRepeatTicks());
+            musicSound.stop(current);
+            musicSound.play(current);
+        }, musicRepeatTicks, musicRepeatTicks);
     }
 
     private void stopMusic() {
         if (musicTask != null) {
             musicTask.cancel();
             musicTask = null;
+        }
+        Player player = Bukkit.getPlayer(playerId);
+        if (player != null) {
+            musicSound.stop(player);
         }
     }
 
